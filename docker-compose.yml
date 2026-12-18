@@ -1,0 +1,31 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks: [backend]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?required}"]
+    volumes: ["redis_data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  app:
+    build: .
+    image: kr2-app:1.0
+    restart: unless-stopped
+    networks: [backend]
+    environment:
+      REDIS_HOST: redis
+      STUDENT: Ganiev
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports: ["127.0.0.1:8004:8004"]
+networks:
+  backend: {}
+volumes:
+  redis_data: {}

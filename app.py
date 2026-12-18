@@ -1,3 +1,4 @@
+# KR2: Ganiev
 import os
 import socket
 
